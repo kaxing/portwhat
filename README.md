@@ -2,23 +2,28 @@
 
 Not knowing what port is used for what? No portblem.
 
-See what's using your ports, spot anything unusual, and find a free port for
-your next dev server. portwhat only reads your local socket tables — it never
-sends packets.
+See what's using your ports, spot public/network-facing exposure, and find a
+free port for your next dev server. Single-file C23 compiled or run directly
+with [FTLC](https://github.com/rysana-os/ftlc). Reads local socket tables —
+never sends packets.
 
-## Install & run
+## Run
 
 ```sh
-brew install go
-go install github.com/kaxing/portwhat@latest
-export PATH="$HOME/go/bin:$PATH"
-portwhat
+curl -sSL https://raw.githubusercontent.com/kaxing/portwhat/main/portwhat.c | ftlc run -std=c23 -x c -
 ```
 
-## Uninstall
+Or locally:
 
 ```sh
-rm "$(go env GOPATH)/bin/portwhat"
+ftlc run -std=c23 portwhat.c
+```
+
+Or build a binary:
+
+```sh
+make
+./portwhat
 ```
 
 ## Usage
@@ -29,10 +34,9 @@ portwhat next      print only the recommended port number (for scripts)
 portwhat 3000 80   show status for specific ports
 ```
 
-portwhat never asks for elevated privileges, so a few process details may show as `unknown`.
-
-To see more, run it with `sudo`:
+portwhat never asks for elevated privileges, so other users' sockets may show
+as `unknown`. To see process details for all sockets:
 
 ```sh
-sudo `which portwhat`
+sudo ./portwhat
 ```

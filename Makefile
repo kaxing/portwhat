@@ -1,17 +1,17 @@
-BINARY := portwhat
+CC      ?= ftlc
+CFLAGS  := -std=c23 -Wall -Wextra -O3
+BINARY  := portwhat
+SRC     := portwhat.c
 
-.PHONY: all build vet test clean
+.PHONY: all build run clean
 
 all: build
 
 build:
-	go build -o $(BINARY) .
+	$(CC) $(CFLAGS) -o $(BINARY) $(SRC)
 
-vet:
-	go vet ./...
-
-test: vet
-	go test -v ./...
+run:
+	$(CC) run -std=c23 $(SRC)
 
 clean:
 	rm -f $(BINARY)
