@@ -3,20 +3,20 @@
 Not knowing what port is used for what? No portblem.
 
 See what's using your ports, spot public/network-facing exposure, and find a
-free port for your next dev server. Single-file C23 compiled or run directly
+free port for your next dev server. Single-file C++23 compiled or run directly
 with [FTLC](https://github.com/rysana-os/ftlc). Reads local socket tables —
 never sends packets.
 
 ## Run
 
 ```sh
-curl -sSL https://raw.githubusercontent.com/kaxing/portwhat/main/portwhat.c | ftlc run -std=c23 -x c -
+curl -sSL https://raw.githubusercontent.com/kaxing/portwhat/main/portwhat.cpp | ftlc run -std=c++23 -x c++ -
 ```
 
 Or locally:
 
 ```sh
-ftlc run -std=c23 portwhat.c
+ftlc run -std=c++23 portwhat.cpp
 ```
 
 Or build a binary:
