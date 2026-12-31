@@ -12,6 +12,7 @@
 #include <optional>
 #include <poll.h>
 #include <pwd.h>
+#include <random>
 #include <signal.h>
 #include <string>
 #include <string_view>
@@ -467,6 +468,21 @@ static FirewallState detect_firewall() {
 		return {true, true, "pf is enabled"};
 	}
 	return {false, false, "could not query socketfilterfw or pfctl"};
+#elif defined(__linux__)
+	if (auto out = run_quick({"ufw", "status"})) {
+		if (out->contains("Status: active")) return {true, true, "ufw is active"};
+		if (out->contains("Status: inactive")) return {true, false, "ufw is inactive"};
+	}
+	if (auto out = run_quick({"firewall-cmd", "--state"}); out && out->contains("running")) {
+		return {true, true, "firewalld is running"};
+	}
+	if (auto out = run_quick({"nft", "list", "ruleset"})) {
+		auto trimmed = std::string_view(*out);
+		while (!trimmed.empty() && std::isspace((unsigned char)trimmed.front())) trimmed.remove_prefix(1);
+		if (!trimmed.empty()) return {true, true, "an nftables ruleset is loaded"};
+		return {true, false, "the nftables ruleset is empty"};
+	}
+	return {false, false, "ufw/firewalld/nft not available or need root"};
 #else
 	return {false, false, "no firewall probe for this OS"};
 #endif
@@ -701,6 +717,11 @@ static const char *why_suggested(int port) {
 	}
 }
 
+static size_t rand_index(size_t n) {
+	static std::mt19937 rng{std::random_device{}()};
+	return std::uniform_int_distribution<size_t>(0, n - 1)(rng);
+}
+
 static std::optional<std::pair<int, const char *>> recommend_port(const std::vector<PortInfo> &list) {
 	auto is_used = [&](int port) {
 		return std::any_of(list.begin(), list.end(), [port](const PortInfo &pi) { return pi.port == port; });
@@ -711,7 +732,7 @@ static std::optional<std::pair<int, const char *>> recommend_port(const std::vec
 		if (!is_used(p)) free_pref.push_back(p);
 	}
 	if (!free_pref.empty()) {
-		int p = free_pref[arc4random_uniform((uint32_t)free_pref.size())];
+		int p = free_pref[rand_index(free_pref.size())];
 		return std::pair{p, why_suggested(p)};
 	}
 
@@ -724,7 +745,7 @@ static std::optional<std::pair<int, const char *>> recommend_port(const std::vec
 			}
 		}
 		if (!cands.empty()) {
-			int p = cands[arc4random_uniform((uint32_t)cands.size())];
+			int p = cands[rand_index(cands.size())];
 			return std::pair{p, why_suggested(p)};
 		}
 	}
